@@ -11,6 +11,8 @@ import type {
   TRefreshResponse,
   TLogoutResponse,
   TPasswordResetResponse,
+  TOrder,
+  TOrdersResponse,
 } from '@utils/types';
 
 //базовый запрос
@@ -181,6 +183,103 @@ export const ingredientsApi = createApi({
         }
       },
     }),
+
+    getOrders: builder.query<TOrdersResponse, void>({
+  query: () => '/orders/all',
+  async onCacheEntryAdded(
+    arg,
+    { updateCachedData, cacheDataLoaded, cacheEntryRemoved }
+  ) {
+    const ws = new WebSocket('wss://new-stellarburgers.education-services.ru/orders/all');
+
+    try {
+      // Ждем, пока загрузится первый кеш (через fetchBaseQuery)
+      await cacheDataLoaded;
+
+      const listener = (event: MessageEvent) => {
+        const data: TOrdersResponse = JSON.parse(event.data);
+        if (data.success) {
+          // Полностью заменяем кеш новыми данными от сокета
+          updateCachedData((draft) => {
+            draft.orders = data.orders;
+            draft.total = data.total;
+            draft.totalToday = data.totalToday;
+          });
+        }
+      };
+
+      ws.addEventListener('message', listener);
+    } catch {
+      // Ошибка загрузки первого кеша (можно логировать)
+    }
+
+    // Когда компонент размонтируется — закрываем сокет
+    await cacheEntryRemoved;
+    ws.close();
+  },
+}),
+
+// История заказов пользователя (только для авторизованных)
+getUserOrders: builder.query<TOrdersResponse, void>({
+  query: () => '/orders', // Этот query не используется, но нужен для типизации
+  async onCacheEntryAdded(
+    arg,
+    { updateCachedData, cacheDataLoaded, cacheEntryRemoved, getState }
+  ) {
+    // Получаем токен из localStorage
+    const accessToken = localStorage.getItem('accessToken')?.replace('Bearer ', '');
+    if (!accessToken) return;
+
+    const ws = new WebSocket(`wss://new-stellarburgers.education-services.ru/orders?token=${accessToken}`);
+
+    try {
+      await cacheDataLoaded;
+
+      const listener = (event: MessageEvent) => {
+        const data: TOrdersResponse | { success: false; message: string } = JSON.parse(event.data);
+        
+        // Обработка ошибки токена
+        if ('message' in data && data.message === 'Invalid or missing token') {
+          console.error('Токен невалиден, нужно обновить');
+          // Здесь можно диспатчить logout или обновить токен
+          return;
+        }
+
+        if ('orders' in data) {
+          updateCachedData((draft) => {
+            draft.orders = data.orders;
+            draft.total = data.total;
+            draft.totalToday = data.totalToday;
+          });
+        }
+      };
+
+      ws.addEventListener('message', listener);
+    } catch {
+      // ...
+    }
+
+    await cacheEntryRemoved;
+    ws.close();
+  },
+}),
+
+// Запрос одного заказа (если его нет в сокете)
+getOrderById: builder.query<TOrder, string>({
+  query: (id) => `/orders/${id}`,
+  transformResponse: (response: any): TOrder => {
+    // Поддерживаем разные форматы ответа
+    if (Array.isArray(response?.orders) && response.orders[0]) {
+      return response.orders[0];
+    }
+    if (response?.order) {
+      return response.order;
+    }
+    return response;
+  },
+}),
+
+
   }),
 });
 
@@ -193,5 +292,8 @@ export const {
   useGetUserQuery,
   useForgotPasswordMutation,
   useResetPasswordMutation,
-  useUpdateUserMutation
+  useUpdateUserMutation,
+  useGetOrdersQuery,
+  useGetUserOrdersQuery,
+  useGetOrderByIdQuery,
 } = ingredientsApi;

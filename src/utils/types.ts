@@ -26,6 +26,34 @@ export type TOrderResponse = {
   success: boolean;
 };
 
+// Статусы заказа
+export type TOrderStatus = 'created' | 'pending' | 'done';
+
+// Заказ (как приходит с сервера)
+export type TOrder = {
+  ingredients: string[];
+  _id: string;
+  status: TOrderStatus;
+  number: number;
+  createdAt: string;
+  updatedAt: string;
+  name?: string; // Приходит в некоторых ответах
+};
+
+// Ответ от сокета для ленты и истории
+export type TOrdersResponse = {
+  success: boolean;
+  orders: TOrder[];
+  total: number;
+  totalToday: number;
+};
+
+// Ответ для запроса одного заказа (GET /orders/{id})
+export type TSingleOrderResponse = {
+  success: boolean;
+  orders: TOrder[]; // Сервер возвращает массив, даже если заказ один
+};
+
 // Типы для авторизации
 export type TUser = {
   email: string;
