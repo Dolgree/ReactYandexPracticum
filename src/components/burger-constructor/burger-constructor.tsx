@@ -6,6 +6,7 @@ import {
   ConstructorElement,
   Button,
   CurrencyIcon,
+   Preloader,
 } from '@krgaa/react-developer-burger-ui-components';
 import { Modal } from '@components/modal/modal';
 import { OrderDetails } from '@components/order-details/order-details';
@@ -40,7 +41,15 @@ export const BurgerConstructor = (): React.JSX.Element => {
   const location = useLocation();
 
   const { isModalOpen, openModal, closeModal } = useModal();
-  const [createOrder, { data: orderData }] = useCreateOrderMutation();
+   const [
+    createOrder,
+    {
+      data: orderData,
+      isLoading: isOrderLoading,
+      isSuccess,
+      reset,
+    },
+  ] = useCreateOrderMutation();
 
   // Зона для булок — принимает только bun
   const [{ isOverBun }, bunDropRef] = useDrop<
@@ -111,16 +120,30 @@ export const BurgerConstructor = (): React.JSX.Element => {
       return;
     }
 
+    reset();
+    openModal();
+
     const ids = [bun._id, ...ingredients.map((i) => i._id), bun._id];
 
     try {
       await createOrder({ ingredients: ids }).unwrap();
-      openModal();
       dispatch(clearConstructor());
     } catch (err) {
       console.error('Ошибка создания заказа:', err);
+      closeModal(); // 👈 при ошибке закрываем модалку
     }
-  }, [bun, ingredients, user, navigate, location, createOrder, openModal, dispatch]);
+  }, [
+    bun,
+    ingredients,
+    user,
+    navigate,
+    location,
+    createOrder,
+    openModal,
+    closeModal,
+    reset,
+    dispatch,
+  ]);
 
   return (
     <section
@@ -214,15 +237,27 @@ export const BurgerConstructor = (): React.JSX.Element => {
           type="primary"
           size="large"
           onClick={handleOpenOrder}
-          disabled={!bun}
+          disabled={!bun || isOrderLoading}
         >
           Оформить заказ
         </Button>
       </div>
 
-      {isModalOpen && orderData && (
+      {isModalOpen && (
         <Modal onClose={closeModal}>
-          <OrderDetails orderNumber={orderData.order.number} />
+          {isOrderLoading ? (
+            <div className={styles.order_loader}>
+              <Preloader />
+              <p className="text text_type_main-default mt-6">
+                Оформляем заказ…
+              </p>
+              <p className="text text_type_main-default text_color_inactive mt-2">
+                Обычно это занимает около 15 секунд
+              </p>
+            </div>
+          ) : isSuccess && orderData ? (
+            <OrderDetails orderNumber={orderData.order.number} />
+          ) : null}
         </Modal>
       )}
     </section>

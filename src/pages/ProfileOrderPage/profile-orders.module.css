@@ -1,0 +1,14 @@
+.orders {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(100vh - 250px);
+  overflow-y: auto;
+  width: 100%;
+}
+
+.loader {
+  display: flex;
+  justify-content: center;
+  margin-top: 100px;
+}

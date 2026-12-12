@@ -1,0 +1,65 @@
+.card {
+  background: #1c1c21;
+  border-radius: 40px;
+  padding: 24px;
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 0 10px rgba(76, 76, 255, 0.5);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.title {
+  margin-bottom: 24px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.icons {
+  display: flex;
+}
+
+.icon_wrapper {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #131316;
+  border: 2px solid #4c4cff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -16px;
+  overflow: hidden;
+}
+
+.icon_wrapper:first-child {
+  margin-left: 0;
+}
+
+.icon {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
+.icon_more {
+  background: #1c1c21;
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
