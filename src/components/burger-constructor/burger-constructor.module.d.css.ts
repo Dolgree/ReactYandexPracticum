@@ -10,5 +10,6 @@ declare const classNames: {
   readonly placeholder_active: "placeholder_active";
   readonly footer: "footer";
   readonly total: "total";
+  readonly order_loader: "order_loader";
 };
 export default classNames;

@@ -1,0 +1,11 @@
+.container {
+  max-width: 640px;
+  margin: 120px auto 0;
+  padding: 0 20px;
+}
+
+.loader {
+  display: flex;
+  justify-content: center;
+  margin-top: 200px;
+}

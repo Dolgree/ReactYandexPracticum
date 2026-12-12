@@ -5,7 +5,7 @@ import type { TIngredient } from '@utils/types';
 import {
   CurrencyIcon,
   Counter,
-} from '@ya.praktikum/react-developer-burger-ui-components';
+} from '@krgaa/react-developer-burger-ui-components';
 import { selectIngredientCounts } from '@services/slices/burger-constructor-slice';
 
 import styles from './ingredient-list.module.css';

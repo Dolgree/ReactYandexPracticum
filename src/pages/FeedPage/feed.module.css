@@ -1,0 +1,25 @@
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.content {
+  display: flex;
+  gap: 60px;
+}
+
+.orders {
+  flex: 1;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loader {
+  display: flex;
+  justify-content: center;
+  margin-top: 200px;
+}

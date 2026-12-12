@@ -1,0 +1,29 @@
+.container {
+  display: flex;
+  flex-direction: column;
+}
+
+.statuses {
+  display: flex;
+  gap: 40px;
+}
+
+.status_column {
+  flex: 1;
+}
+
+.numbers {
+  display: flex;
+  gap: 16px;
+}
+
+.number_column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+}
