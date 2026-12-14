@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   burgerConstructorSlice,
   addIngredient,
+  initialState,
   removeIngredient,
   moveIngredient,
   clearConstructor,
@@ -56,6 +57,10 @@ const mockSauce: TIngredient = {
 };
 
 const { reducer } = burgerConstructorSlice;
+
+const makeState = (state = initialState) => ({
+  burgerConstructor: state,
+});
 
 describe('burgerConstructorSlice', () => {
   it('should return initial state for unknown action', () => {
@@ -172,7 +177,7 @@ describe('burgerConstructorSlice', () => {
       let state = reducer(undefined, addIngredient(mockBun));
       state = reducer(state, addIngredient(mockMain));
       state = reducer(state, clearConstructor());
-      expect(state).toEqual({ bun: null, ingredients: [] });
+      expect(state).toEqual(initialState);
     });
   });
 });
@@ -184,8 +189,7 @@ describe('burgerConstructor selectors', () => {
 
   describe('selectIngredientCounts', () => {
     it('should return empty object for empty state', () => {
-      const state = makeState({ bun: null, ingredients: [] });
-      expect(selectIngredientCounts(state)).toEqual({});
+      expect(selectIngredientCounts(makeState(initialState))).toEqual({});
     });
 
     it('should count bun as 2 (top and bottom)', () => {
@@ -214,7 +218,7 @@ describe('burgerConstructor selectors', () => {
 
   describe('selectTotalPrice', () => {
     it('should return 0 for empty state', () => {
-      const state = makeState({ bun: null, ingredients: [] });
+      const state = makeState(initialState);
       expect(selectTotalPrice(state)).toBe(0);
     });
 

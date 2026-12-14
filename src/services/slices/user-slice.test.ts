@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { userSlice, setUser, clearUser, setAuthChecked } from './user-slice';
+import { userSlice, setUser, clearUser, setAuthChecked, initialState } from './user-slice';
 import type { TUser } from '@utils/types';
 
 const mockUser: TUser = {
@@ -11,10 +11,7 @@ const { reducer } = userSlice;
 
 describe('userSlice', () => {
   it('should return initial state for unknown action', () => {
-    expect(reducer(undefined, { type: 'unknown' })).toEqual({
-      user: null,
-      isAuthChecked: false,
-    });
+    expect(reducer(undefined, { type: 'unknown' })).toEqual(initialState);
   });
 
   describe('setUser', () => {
